@@ -129,6 +129,21 @@ body {
     min-height: 500px;
 }
 
+.search-bar { padding: 8px 14px; border-bottom: 1px solid var(--border); }
+.search-bar input {
+    width: 100%;
+    padding: 6px 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: .8rem;
+    outline: none;
+}
+.search-bar input:focus { border-color: var(--blue); }
+.prop-row.hidden { display: none; }
+.no-match { padding: 24px; text-align: center; color: var(--text-dim); font-size: .8rem; }
+
 .panel-head {
     display: flex;
     align-items: center;
