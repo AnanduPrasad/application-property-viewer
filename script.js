@@ -25,6 +25,7 @@ function parseCompact() {
 /* ── Mutations ──────────────────────────────── */
 function addProperty(key = '', value = '') {
     props.push({ key, value });
+    document.getElementById('searchInput').value = '';
     render();
     syncOutput();
     requestAnimationFrame(() => {
@@ -71,7 +72,7 @@ function render() {
     }
 
     list.innerHTML = props.map((p, i) => `
-        <div class="prop-row">
+        <div class="prop-row${matches(p) ? '' : ' hidden'}">
             <input class="prop-key-inp" type="text"
                 value="${esc(p.key)}" placeholder="key"
                 oninput="updateField(${i},'key',this.value)"
@@ -89,8 +90,45 @@ function render() {
             </button>
         </div>`).join('');
 
+    updateCount();
+}
+
+/* ── Search ─────────────────────────────────── */
+function query() {
+    return document.getElementById('searchInput').value.trim().toLowerCase();
+}
+
+function matches(p) {
+    const q = query();
+    return !q || p.key.toLowerCase().includes(q) || p.value.toLowerCase().includes(q);
+}
+
+function applySearch() {
+    const rows = document.querySelectorAll('.prop-row');
+    props.forEach((p, i) => rows[i]?.classList.toggle('hidden', !matches(p)));
+    updateCount();
+}
+
+function updateCount() {
     const n = props.length;
-    document.getElementById('countBadge').textContent = `${n} propert${n === 1 ? 'y' : 'ies'}`;
+    const shown = props.filter(matches).length;
+    const badge = document.getElementById('countBadge');
+    badge.textContent = query()
+        ? `${shown} of ${n} propert${n === 1 ? 'y' : 'ies'}`
+        : `${n} propert${n === 1 ? 'y' : 'ies'}`;
+
+    const list = document.getElementById('propsList');
+    let msg = list.querySelector('.no-match');
+    if (n && !shown) {
+        if (!msg) {
+            msg = document.createElement('div');
+            msg.className = 'no-match';
+            msg.textContent = 'No matching properties.';
+            list.appendChild(msg);
+        }
+    } else if (msg) {
+        msg.remove();
+    }
 }
 
 /* Enter key behaviour inside rows */
